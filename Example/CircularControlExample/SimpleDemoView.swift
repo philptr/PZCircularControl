@@ -27,8 +27,8 @@ struct SimpleDemoView: View {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ),
-            shadow: .init(color: .teal.opacity(0.6), radius: 12)
-        ), format: .fraction)
+            shadow: .drop(color: .teal.opacity(0.6), radius: 12)
+        ), format: .number.precision(.fractionLength(1)))
         .circularControlProgressAnimation(.bouncy)
         .fontDesign(.serif)
         .padding()

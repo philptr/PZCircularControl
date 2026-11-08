@@ -18,16 +18,16 @@ A cross-platform, highly customizable circular progress control for SwiftUI.
 
 ### Swift Package Manager
 
-Add PZCircularControl to your project through Xcode's package manager:
+To install through Xcode:
 
 1. File > Add Package Dependencies
-2. Add https://github.com/philptr/PZCircularControl.git
+2. Add https://github.com/philptr/PZCircularControl.git and select version 1.1.0 or later.
 
-Or add it to your `Package.swift`:
+Or add the dependency to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/philptr/PZCircularControl.git", from: "1.0.0")
+    .package(url: "https://github.com/philptr/PZCircularControl.git", from: "1.1.0")
 ]
 ```
 
@@ -63,7 +63,8 @@ CircularControl(
 ![Interactive Control](./Resources/interactive-control.gif)
 
 ```swift
-import CircularControl
+import SwiftUI
+import PZCircularControl
 
 struct ContentView: View {
     @State private var progress = 0.7
@@ -100,16 +101,11 @@ PZCircularControl supports custom styles for the track, the progress bar, and th
 ```swift
 let style = CircularControlStyle(
     track: Color.gray.opacity(0.2),
-    progress: LinearGradient(colors: [.blue, .purple]),
+    progress: LinearGradient(colors: [.blue, .purple], startPoint: .top, endPoint: .bottom),
     knob: Color.white
 )
 
-CircularControl(
-    progress: progress,
-    style: style
-) {
-    Text("\(Int(progress * 100))%")
-}
+CircularControl(progress: progress, style: style)
 ```
 
 ### Custom Labels
@@ -120,12 +116,12 @@ You can provide any SwiftUI view as a label:
 CircularControl(progress: progress) {
     VStack {
         Image(systemName: "star.fill")
-        Text("\(Int(progress * 100))%")
+        Text(progress, format: .percent)
     }
 }
 ```
 
-To simplify your custom label implementation, you can read `circularControlProgress` from environment.
+A custom label can read `@Environment(\.circularControlProgress)` to follow the control’s current value, including edits made without a binding.
 
 ### Environment Configuration
 
@@ -151,105 +147,6 @@ CircularControl(
     print("Progress updated to \(newValue).")
 }
 ```
-
-## Migration
-
-The API surface of PZCircularControl has been completely reworked in 1.0.0 to better match the latest Swift and SwiftUI conventions, support editing, and provide more opportunities for client customization. For details about the legacy API and support for older OS versions, view the section below.
-
-Migration guide:
-1. Replace `PZCircularControl` with `CircularControl`.
-2. Convert `PZCircularControlParams` to the new style system.
-3. Move any overlay views to the new label view builder.
-4. Update progress handling to use the new binding-based API.
-
-<details>
-
-<summary>Versions 0.x</summary>
-
-## Usage
-
-1. Install via Swift Package Manager
-2. Create a `PZCircularControlParams` object to configure the style of your control (optional)
-3. Instanciate a `PZCircularControl` and pass in the params
-
-### Basic example
-
-```swift
-PZCircularControl(
-    PZCircularControlParams(
-        innerBackgroundColor: Color.clear,
-        outerBackgroundColor: Color.gray.opacity(0.5),
-        tintColor: LinearGradient(gradient: Gradient(colors: [.red, .orange]), startPoint: .topLeading, endPoint: .bottomTrailing)
-    )
-)
-```
-
-This produces the following output:
-
-![Output Image](./Resources/old-example-1.png)
-
-The params object's instance data can be modified and animated. For example, the following code animates the control to the 35% state when the button is tapped:
-
-```swift
-PZExampleButton(label: "35%", font: .headline) { 
-    withAnimation(.easeInOut(duration: 1.0)) { 
-        control.params.progress = CGFloat(0.35) 
-    } 
-}
-```
-
-## More examples
-
-### Dark background (see cover image)
-
-```swift
-PZCircularControl(
-    PZCircularControlParams(
-        innerBackgroundColor: Color.black,
-        outerBackgroundColor: Color.black,
-        tintColor: LinearGradient(gradient: Gradient(colors: [.yellow, .pink]), startPoint: .bottomLeading, endPoint: .topLeading),
-        textColor: .orange,
-        barWidth: 24.0,
-        glowDistance: 15.0,
-        initialValue: CGFloat(Float.random(in: 0...1))
-    )
-)
-```
-
-### Purple text and gradient fill
-
-```swift
-PZCircularControl(
-    PZCircularControlParams(
-        innerBackgroundColor: Color.clear,
-        outerBackgroundColor: Color.gray.opacity(0.5),
-        tintColor: LinearGradient(gradient: Gradient(colors: [.blue, .purple]), startPoint: .bottomLeading, endPoint: .topLeading),
-        textColor: .purple,
-        barWidth: 30.0,
-        glowDistance: 30.0,
-        initialValue: CGFloat(Float.random(in: 0...1))
-    )
-)
-```
-
-![Output Image](./Resources/old-example-2.png)
-
-## Customization
-
-`PZCircularControlParams` object is accessible through the `params` instance field of a `PZCircularControl`. Any change to the instance will be reflected on the control automatically, without the need to refresh it or reload any data. 
-
-Some customization options include:
-* `progress` (accessible via `<<yourControlInstance>>.params.progress`) – the current progress the control displays (from 0.0 to 1.0, as `CGFloat`).
-* `glowDistance` – the radius of the glow effect around the control (`CGFloat`). Set to 0.0 to remove the glow.
-* `barWidth` – the width of the stroke of the control.
-* `textColor` – the progress label color (as SwiftUI `Color`).
-* `font` – the progress label font (as SwiftUI `Font`).
-* `innerBackgroundColor` – the color of the inner part of your control (inner radius). Has to conform to `ShapeStyle` (ie. anything from `Color` to `Gradient`).
-* `outerBackgroundColor` – the color of the active part's background. Has to conform to `ShapeStyle` (ie. anything from `Color` to `Gradient`).
-* `tintColor` – the tint color of the active area of your control. Has to conform to `ShapeStyle` (ie. anything from `Color` to `Gradient`).
-* `textFormatter` – an optional closure that takes in a CGFloat value of the current progress between 0.0 and 1.0 and returns formatted text that will be displayed in the center of the progress bar.
-
-</details>
 
 ## License
 

@@ -7,35 +7,25 @@
 
 import SwiftUI
 
-public struct CircularControlStyle<TrackStyle: ShapeStyle, ProgressStyle: ShapeStyle, KnobStyle: ShapeStyle> {
-    public struct Shadow {
-        let color: Color
-        let radius: CGFloat
-        
-        public init(color: Color, radius: CGFloat) {
-            self.color = color
-            self.radius = radius
-        }
-    }
+/// The appearance of a circular control’s track, progress stroke, and knob.
+public struct CircularControlStyle {
+    let track: AnyShapeStyle
+    let progress: AnyShapeStyle
+    let knob: AnyShapeStyle
     
-    let track: TrackStyle
-    let progress: ProgressStyle
-    let knob: KnobStyle
-    let shadow: Shadow?
-    
+    /// Pass `nil` for `shadow` to draw the progress stroke without the default glow.
     public init(
-        track: TrackStyle = Color.secondary.opacity(0.2),
-        progress: ProgressStyle = LinearGradient(
+        track: some ShapeStyle = Color.secondary.opacity(0.2),
+        progress: some ShapeStyle = LinearGradient(
             colors: [.blue, .purple],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         ),
-        knob: KnobStyle = Color.circularControlKnob,
-        shadow: Shadow? = .init(color: .blue.opacity(0.3), radius: 8)
+        knob: some ShapeStyle = Color.circularControlKnob,
+        shadow: ShadowStyle? = .drop(color: .blue.opacity(0.3), radius: 8)
     ) {
-        self.track = track
-        self.progress = progress
-        self.knob = knob
-        self.shadow = shadow
+        self.track = AnyShapeStyle(track)
+        self.progress = shadow.map { AnyShapeStyle(progress.shadow($0)) } ?? AnyShapeStyle(progress)
+        self.knob = AnyShapeStyle(knob)
     }
 }

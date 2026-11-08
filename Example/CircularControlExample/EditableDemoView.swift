@@ -45,7 +45,7 @@ struct EditableDemoView: View {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ),
-            shadow: .init(color: .mint.opacity(0.6), radius: 12)
+            shadow: .drop(color: .mint.opacity(0.6), radius: 12)
         ))
         .fontDesign(.rounded)
         .circularControlKnobScale(1)
@@ -58,9 +58,10 @@ struct EditableDemoView: View {
             style: .init(
                 track: Color.cyan.opacity(0.2),
                 progress: Color.cyan
-            ),
-            format: .custom({ value in "\(Int(value * 10)) / 10" })
-        )
+            )
+        ) {
+            Text("\(Int(secondProgress * 10)) / 10")
+        }
         .disabled(isDisabled)
         .padding()
     }
